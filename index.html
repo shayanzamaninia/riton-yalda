@@ -28,18 +28,48 @@ button{font:inherit;padding:6px 24px;border:0;border-radius:99px;background:#efd
   const raw = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/') + '='), (c) => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
 
+  // small ranged pieces, a few at a time: a dropped connection only costs one piece
+  const PIECE = 512 * 1024, PARALLEL = 4, TRIES = 8;
   async function open(name, onStep) {
     const [bin, , size] = files[name];
-    const res = await fetch('d/' + bin);
-    if (!res.ok) throw Error('HTTP ' + res.status);
-    const data = new Uint8Array(size), reader = res.body.getReader();
-    let at = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      data.set(value, at); at += value.length; got[name] = at; onStep?.();
+    const data = new Uint8Array(size);
+    got[name] = 0;
+    let next = 0, failed = false;
+    async function piece(from, to) {
+      let at = from;
+      for (let attempt = 1; at < to; attempt++) {
+        const stop = new AbortController();
+        let timer = setTimeout(() => stop.abort(), 30000);
+        try {
+          const res = await fetch('d/' + bin, { headers: { Range: 'bytes=' + at + '-' + (to - 1) }, signal: stop.signal });
+          if (res.status !== 206) throw Error('HTTP ' + res.status);
+          const reader = res.body.getReader();
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            clearTimeout(timer); timer = setTimeout(() => stop.abort(), 30000);
+            data.set(value, at); at += value.length; got[name] += value.length; attempt = 1; onStep?.();
+          }
+        } catch (error) {
+          if (failed || attempt >= TRIES) throw error;
+        } finally {
+          clearTimeout(timer);
+        }
+        if (at < to) await new Promise((ok) => setTimeout(ok, 500 * attempt));
+      }
     }
-    if (at !== size) throw Error('incomplete');
+    async function worker() {
+      while (!failed && next < size) {
+        const from = next; next = Math.min(size, from + PIECE);
+        await piece(from, next);
+      }
+    }
+    try {
+      await Promise.all(Array.from({ length: PARALLEL }, worker));
+    } catch (error) {
+      failed = true;
+      throw error;
+    }
     return crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.subarray(0, 12) }, key, data.subarray(12));
   }
 
