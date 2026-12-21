@@ -19,7 +19,7 @@ button{font:inherit;padding:6px 24px;border:0;border-radius:99px;background:#efd
   const msg = document.getElementById('msg'), retry = document.getElementById('retry');
   retry.onclick = () => location.reload();
   window.onhashchange = () => { if (!window.vault) location.reload(); };
-  const files = {"app":["a.bin","text/html",8053017],"film.mp4":["v.bin","video/mp4",54021386],"sound.mp3":["s.bin","audio/mpeg",12577298],"page0.webp":["p0.bin","image/webp",766604],"page1.webp":["p1.bin","image/webp",725914],"page2.webp":["p2.bin","image/webp",769714],"page3.webp":["p3.bin","image/webp",766294],"page4.webp":["p4.bin","image/webp",786768],"page5.webp":["p5.bin","image/webp",2939904],"page6.webp":["p6.bin","image/webp",708522],"page7.webp":["p7.bin","image/webp",735512],"page8.webp":["p8.bin","image/webp",758360],"page9.webp":["p9.bin","image/webp",3244184],"page10.webp":["p10.bin","image/webp",3239070],"page11.webp":["p11.bin","image/webp",771586],"page12.webp":["p12.bin","image/webp",714484],"page13.webp":["p13.bin","image/webp",783134],"page14.webp":["p14.bin","image/webp",769282],"page15.webp":["p15.bin","image/webp",779038],"page16.webp":["p16.bin","image/webp",752976],"page17.webp":["p17.bin","image/webp",3209974],"page18.webp":["p18.bin","image/webp",770960],"page19.webp":["p19.bin","image/webp",740756],"page20.webp":["p20.bin","image/webp",3180432],"page21.webp":["p21.bin","image/webp",728424],"page22.webp":["p22.bin","image/webp",811616],"page23.webp":["p23.bin","image/webp",2809910],"page24.webp":["p24.bin","image/webp",3263190],"page25.webp":["p25.bin","image/webp",762610],"page26.webp":["p26.bin","image/webp",739600],"page27.webp":["p27.bin","image/webp",813966],"page28.webp":["p28.bin","image/webp",743734],"page29.webp":["p29.bin","image/webp",764720],"page30.webp":["p30.bin","image/webp",755562]};
+  const files = {"app":["a.bin","text/html",8053017,"8877ae32a2"],"film.mp4":["v.bin","video/mp4",54021386,"be981650a0"],"sound.mp3":["s.bin","audio/mpeg",12577298,"38642ea3be"],"page0.webp":["p0.bin","image/webp",766604,"f0b2870ec9"],"page1.webp":["p1.bin","image/webp",725914,"d5e91d9e79"],"page2.webp":["p2.bin","image/webp",769714,"0b6848eabd"],"page3.webp":["p3.bin","image/webp",766294,"8d82816174"],"page4.webp":["p4.bin","image/webp",786768,"d449153b08"],"page5.webp":["p5.bin","image/webp",2939904,"f0c47e82c4"],"page6.webp":["p6.bin","image/webp",708522,"3323207fd6"],"page7.webp":["p7.bin","image/webp",735512,"354520f994"],"page8.webp":["p8.bin","image/webp",758360,"744e1ba931"],"page9.webp":["p9.bin","image/webp",3244184,"2dc972e857"],"page10.webp":["p10.bin","image/webp",3239070,"8facc84110"],"page11.webp":["p11.bin","image/webp",771586,"3ce304486f"],"page12.webp":["p12.bin","image/webp",714484,"ff99de9925"],"page13.webp":["p13.bin","image/webp",783134,"a9d1807ab5"],"page14.webp":["p14.bin","image/webp",769282,"baaa7d37c1"],"page15.webp":["p15.bin","image/webp",779038,"c7d8f184bf"],"page16.webp":["p16.bin","image/webp",752976,"8b439dd339"],"page17.webp":["p17.bin","image/webp",3209974,"852ddb2dd7"],"page18.webp":["p18.bin","image/webp",770960,"713425a4ce"],"page19.webp":["p19.bin","image/webp",740756,"9be2d78b1c"],"page20.webp":["p20.bin","image/webp",3180432,"fc48f30615"],"page21.webp":["p21.bin","image/webp",728424,"f38bad3b8e"],"page22.webp":["p22.bin","image/webp",811616,"4c6dc54c70"],"page23.webp":["p23.bin","image/webp",751958,"98996bb29d"],"page24.webp":["p24.bin","image/webp",3263190,"461d10f1b1"],"page25.webp":["p25.bin","image/webp",762610,"eeb868357f"],"page26.webp":["p26.bin","image/webp",739600,"ad710d9244"],"page27.webp":["p27.bin","image/webp",813966,"df6a2744d8"],"page28.webp":["p28.bin","image/webp",743734,"b4ddf4a825"],"page29.webp":["p29.bin","image/webp",764720,"65c14bcb01"],"page30.webp":["p30.bin","image/webp",755562,"943d729264"]};
   const got = {}, cache = new Map();
   const wrong = () => { msg.textContent = 'برای دیدن آلبوم، لینک کامل رو باز کنید (همراه با بخش بعد از #).'; };
   const code = location.hash.slice(1);
@@ -31,7 +31,7 @@ button{font:inherit;padding:6px 24px;border:0;border-radius:99px;background:#efd
   // small ranged pieces, a few at a time: a dropped connection only costs one piece
   const PIECE = 512 * 1024, PARALLEL = 4, TRIES = 8;
   async function open(name, onStep) {
-    const [bin, , size] = files[name];
+    const [bin, , size, version] = files[name];
     const data = new Uint8Array(size);
     got[name] = 0;
     let next = 0, failed = false;
@@ -41,7 +41,7 @@ button{font:inherit;padding:6px 24px;border:0;border-radius:99px;background:#efd
         const stop = new AbortController();
         let timer = setTimeout(() => stop.abort(), 30000);
         try {
-          const res = await fetch('d/' + bin, { headers: { Range: 'bytes=' + at + '-' + (to - 1) }, signal: stop.signal });
+          const res = await fetch('d/' + bin + '?v=' + version, { headers: { Range: 'bytes=' + at + '-' + (to - 1) }, signal: stop.signal });
           if (res.status !== 206) throw Error('HTTP ' + res.status);
           const reader = res.body.getReader();
           for (;;) {
